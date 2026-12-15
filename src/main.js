@@ -2,6 +2,7 @@ import './design.css'
 import './style.css'
 import './responsive.css'
 import './map.css'
+import './gallery-story.css'
 import { home, leave, decorateIsland } from './home'
 import { $, header, nav, st, dialog, actions, toast } from './ui'
 import { art, work, events, story, about } from './gallery'
@@ -48,6 +49,9 @@ document.addEventListener('input', (e) => {
     tmp.innerHTML = pages[st.page]()
     const sel = st.page === 'projects' ? '.teams' : '.tiles'
     $(sel).replaceWith($(sel, tmp))
+    const bar = $('.resultbar')
+    const freshBar = $('.resultbar', tmp)
+    if (bar && freshBar) bar.replaceWith(freshBar)
   }
 })
 async function fetchState() {
@@ -109,9 +113,10 @@ window.addEventListener('hashchange', render)
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-do]')
   if (b) {
+    e.preventDefault()
     const [key, ...args] = b.dataset.do.split(':')
     try {
-      await actions[key]?.(...args)
+      await actions[key]?.(...args, b)
     } catch (err) {
       console.error(err)
       toast(err.message)
