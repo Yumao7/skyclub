@@ -1,0 +1,448 @@
+.profile .person {
+  --portrait: 7rem;
+  padding-left: calc(var(--portrait) + 1.5625rem);
+}
+.profile .person h1 { line-height: 1.22; }
+.profile-name { position: relative; }
+.portrait-origin {
+  position: absolute;
+  right: calc(100% + 1.5625rem);
+  bottom: calc(var(--portrait) / -2);
+  width: var(--portrait);
+  height: var(--portrait);
+
+}
+.profile-portrait .face {
+  width: 100%;
+  height: 100%;
+  border: .25rem solid white;
+  box-shadow: 0 .25rem 1rem #0e3a5517;
+}
+.profile-pencil {
+  position: absolute;
+  right: 2%;
+  top: 2%;
+  width: 25%;
+  height: 25%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: white;
+  color: var(--profile-primary);
+  box-shadow: 0 .12rem .5rem #173f5930;
+}
+.profile-pencil::after { content: ''; position: absolute; inset: -.42rem; }
+.profile-pencil svg { width: 58%; height: 58%; }
+.profile-pencil:hover { color: var(--profile-primary); background: #f5f5f5; }
+.profile .person .exit-account { display: inline-flex; margin: 0 1.25rem 0 0; }
+#edit .avatars { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8rem; margin: 1.5rem 0; }
+#edit .avatars label { margin: 0; position: relative; justify-self: center; }
+#edit .avatars [hidden] { display: none; }
+#edit .avatars .face { width: min(3.6rem, 11vw); height: min(3.6rem, 11vw); }
+#edit .avatars input { inset: 0; width: 100%; height: 100%; cursor: pointer; z-index: 1; }
+#edit .add-photo span { display: grid; place-items: center; background: #aaa; }
+#edit .add-photo span::before, #edit .add-photo span::after {
+  content: ''; grid-area: 1/1; background: white; width: 45%; height: 7%; border-radius: 1rem;
+}
+#edit .add-photo span::after { transform: rotate(90deg); }
+#edit .add-photo:focus-within span { outline: 2px solid var(--profile-primary); outline-offset: 2px; }
+#edit .formError { color: var(--red); }
+
+.profile { --outbound-time: 3.25s; }
+.profile .hero.member.arriving {
+  height: var(--initial-height);
+  padding: 0;
+  overflow: hidden;
+  --flight-time: var(--outbound-time);
+  --camera-curve: cubic-bezier(.4,0,.48,1);
+  transition: height var(--flight-time) var(--camera-curve);
+  background: linear-gradient(#80b4e4, #c7def5 60%, #f8fbfe);
+}
+/* Size the stage once. The opaque picker uncovers it using a composited
+   translation, so the moving camera never triggers per-frame layout. */
+.profile .hero.member.arriving:not(.returning) {
+  height: var(--view-height);
+  transition: none;
+}
+.profile .hero.member.arriving:not(.returning) .wrap {
+  transform: translateY(calc((var(--initial-height) - var(--view-height)) / 2));
+}
+.profile .arriving :is(.profile-world, .ship-route, .profile-ship) { will-change: transform; }
+.profile .arriving .profile-world { backface-visibility: hidden; }
+.profile .arriving:not(.returning) + .profile-sheet { display: none; }
+.profile .arriving .wrap, .profile .hero.member.arriving::after { transition: opacity .35s; }
+.profile .docked .wrap, .profile .returning .wrap, .profile .hero.member.docked::after, .profile .hero.member.returning::after { opacity: 0; }
+.profile .hero.member {
+  overflow: hidden;
+  --sky-height: max(21.875rem, 48svh);
+  --view-height: max(21rem, 48svh);
+  --island-size: min(calc(var(--view-height) * 1.08), 58vw);
+  --camera-pan: calc(39% + var(--island-size) / 2);
+  --ship-lead: 15%;
+}
+.profile-world, .ship-route {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.profile-world {
+  height: var(--view-height);
+  z-index: -2;
+  isolation: isolate;
+}
+.profile .arriving .profile-world {
+  transition: transform var(--flight-time) var(--camera-curve) .14s;
+}
+.profile .docked .profile-world {
+  transform: translateX(var(--camera-pan));
+}
+.profile .arriving .ship-route {
+  transition: transform var(--flight-time) cubic-bezier(.28,.02,.35,1);
+}
+.profile .docked .ship-route {
+  transform: translateX(calc(-1 * var(--ship-lead)));
+}
+.profile-clouds {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 155%;
+  max-width: none;
+  height: var(--sky-height);
+  object-fit: fill;
+  z-index: -3;
+}
+.profile-clouds.sky-extension {
+  transform: translateX(1px) scaleX(-1);
+  transform-origin: left center;
+}
+/* The ship moves in screen coordinates, so the delayed camera cannot
+   overtake it and pull it backwards during deceleration. */
+.ship-route { z-index: -2; }
+.profile-ship {
+  position: absolute;
+  z-index: -2;
+  width: min(100vw, 160svh);
+  left: 81%;
+  top: min(9vw, 10rem);
+  transform: translate(-81%, -40%);
+  pointer-events: none;
+}
+.profile .arriving .profile-ship {
+  transform-origin: 81% 40%;
+}
+.profile .docked .profile-ship, .profile .returning .profile-ship {
+  animation: ship-approach var(--flight-time) ease-in-out both;
+}
+@keyframes ship-approach {
+  0%, 100% { transform: translate(-81%, -40%); }
+  28% { transform: translate(-81%, -43%) rotate(2.2deg); }
+  69% { transform: translate(-81%, -38.5%) rotate(-1.15deg); }
+  88% { transform: translate(-81%, -40.4%) rotate(.35deg); }
+}
+.profile .arriving canvas {
+  position: absolute;
+  /* Fixed in world space. Expanding the banner only reveals more of it. */
+  right: 100%;
+  top: 0;
+  width: var(--island-size);
+  height: var(--island-size);
+  max-width: none;
+  mask-image: linear-gradient(black 76%, transparent 94%);
+}
+.profile .arriving.still *, .profile .arriving.still, .profile .hero.member.arriving.still::after { transition: none; animation: none; }
+#dialog[open]:has(> .island-picker) {
+  position: static;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  box-shadow: none;
+  padding: 1.65rem 0 2rem;
+  border-radius: 0;
+  overflow: visible;
+}
+.island-picker { width: min(76rem, 92%); margin-inline: auto; }
+#dialog[open]:has(> .island-picker:not(.leaving)) {
+  position: relative;
+  inset: auto;
+  transform: translateY(var(--reveal-offset, 0px));
+  will-change: transform;
+}
+#dialog[open].revealed:has(> .island-picker:not(.leaving)) {
+  transform: translateY(0);
+  transition: transform var(--outbound-time) cubic-bezier(.4,0,.48,1);
+}
+.profile:has(.arriving.still) #dialog.revealed:has(.island-picker) { transition: none; }
+.island-picker h2 { font-size: 1.45rem; }
+.island-picker [role=status] { color: var(--blue); font-size: .93rem; }
+.island-options { display: grid; grid-template-columns: repeat(8, 1fr); gap: .8rem; margin: 1.2rem 0 1.6rem; }
+.island-options button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: .25rem;
+  background: #f6f6f6;
+  color: var(--ink);
+  font-size: .95rem;
+  padding: .45rem .1rem .85rem;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  transition: background .2s, border-color .2s;
+}
+.island-options :is(canvas, .thumb-slot) { width: min(7.5rem, 100%); aspect-ratio: 1; }
+.island-options button:hover { background: #eee; }
+.island-options button[aria-pressed=true] { border-color: var(--profile-primary); background: #153d950a; }
+.island-options i:not(:empty) {
+  position: absolute; top: .45rem; right: .45rem;
+  display: grid; place-items: center; width: 1.4rem; height: 1.4rem;
+  font-weight: bold; font-size: .8rem; color: white; background: var(--blue); border-radius: 50%;
+}
+.island-actions { display: flex; justify-content: center; gap: 1rem; }
+.island-actions .btn { min-width: 9rem; }
+@media (max-width: 960px) {
+  .island-options { grid-template-columns: repeat(4, 1fr); }
+  .island-options :is(canvas, .thumb-slot) { width: min(5.7rem, 100%); }
+  .profile .hero.member {
+    --island-size: min(calc(var(--view-height) * 1.08), 68vw);
+    --camera-pan: calc(34% + var(--island-size) / 2);
+    --ship-lead: 12%;
+  }
+  .profile .arriving canvas { top: 50%; translate: 0 -50%; }
+  .profile-ship { width: 120vw; left: 84%; top: 11rem; }
+}
+@media (max-width: 700px) {
+  .profile .person { --portrait: 5rem; padding-left: 6rem; }
+  .portrait-origin { right: calc(100% + 1rem); }
+  .profile .hero.member {
+    --sky-height: max(29rem, 82vw);
+    --view-height: clamp(15rem, 39svh, 82vw);
+    --island-size: 75vw;
+    --camera-pan: calc(37.8% + var(--island-size) / 2);
+    --ship-lead: 9%;
+  }
+  .profile .arriving canvas { top: 57%; }
+  .profile-clouds { width: 240%; left: -58%; }
+  .profile-ship { width: 125vw; left: 84%; top: min(19vw, 7.5rem); }
+  #dialog[open]:has(> .island-picker) { padding-top: 1rem; }
+  .island-options { gap: .42rem; margin: .85rem 0 1.1rem; }
+  .island-options button { font-size: clamp(10px, 2.85vw, 14px); padding: .2rem 0 .55rem; }
+  .island-options i:not(:empty) { top: .12rem; right: .12rem; }
+  .island-picker h2 { font-size: 1.2rem; }
+  .island-picker [role=status] { font-size: .8rem; }
+}
+
+.profile .totals i { margin: 0; font-size: .71em; }
+.profile .record-shortcut {
+  position: relative;
+  isolation: isolate;
+  text-align: left;
+  transition: transform .2s ease;
+}
+.profile .record-shortcut::before {
+  content: '';
+  position: absolute;
+  inset: -.85rem -1.4rem;
+  border: 1px solid #fff;
+  border-radius: 20px;
+  background: #ffffffeb;
+  box-shadow: 0 .5rem 1.6rem #183b571c;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.profile .record-shortcut:is(:hover, :focus-visible) { transform: translateY(-.18rem); }
+.profile .record-shortcut:is(:hover, :focus-visible)::before { opacity: 1; }
+@media (max-width: 700px) {
+  .profile .record-shortcut::before { inset: -.6rem -.52rem; border-radius: .65rem; }
+}
+
+/* Only the records sheet rises over the banner. The island picker stays in flow. */
+.profile .hero.member:not(.arriving) { position: sticky; top: var(--profile-head, 5.5rem); }
+.profile .member:not(.arriving) + .profile-sheet { isolation: isolate; }
+.profile-sheet {
+  position: relative;
+  min-height: calc(100dvh - var(--profile-head, 5.5rem));
+  scroll-margin-top: var(--profile-head, 5.5rem);
+  background: white;
+}
+/* Spread the reveal over 1.4 banner heights without intercepting the wheel
+   or changing the scrolling speed once the records are fully visible. */
+@supports (animation-timeline: scroll()) {
+  .profile .member:not(.still, .arriving) + .profile-sheet {
+    margin-top: var(--extra, 0px);
+    animation: profile-expand linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px var(--travel);
+  }
+  @keyframes profile-expand {
+    from { transform: translateY(calc(-1 * var(--extra))); border-radius: 26px 26px 0 0; }
+    to { transform: translateY(0); border-radius: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .profile .member:not(.arriving) + .profile-sheet { animation: none; margin-top: 0; }
+  .profile .record-shortcut { transition: none; }
+}
+
+/* Keep the portrait and the banner fade synchronized with the sheet. */
+.profile-sheet profile-avatar {
+  position: absolute;
+  z-index: 2;
+  top: 1.98rem;
+  left: max(.65rem, calc((100% - var(--content)) / 2 - 4.9rem));
+  width: 3.75rem;
+  height: 3.75rem;
+  pointer-events: none;
+}
+.profile-portrait {
+  width: var(--portrait-size);
+  height: var(--portrait-size);
+  pointer-events: auto;
+  transform-origin: top left;
+  transform: translate(var(--from-x), var(--from-y)) scale(1);
+}
+
+@supports (animation-timeline: scroll()) {
+  .profile .hero.member:not(.arriving, .still),
+  .profile .member:not(.still) + .profile-sheet .profile-portrait {
+    animation: profile-sky-fade linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0px var(--travel);
+  }
+  .profile .member:not(.still) + .profile-sheet .profile-portrait {
+    animation-name: profile-avatar-move;
+  }
+  @keyframes profile-sky-fade {
+    0% { opacity: 1; }
+    88%, 100% { opacity: 0; }
+  }
+  @keyframes profile-avatar-move {
+    from { transform: translate(var(--from-x), var(--from-y)) scale(1); }
+    to { transform: translate(0, 0) scale(var(--to-scale)); }
+  }
+}
+@media (min-width: 961px) and (max-width: 1180px) {
+  .profile-sheet profile-avatar { width: 3rem; height: 3rem; left: .45rem; top: 2.45rem; }
+  .profile-sheet .membernav .tabs { margin-left: 1rem; }
+}
+@media (max-width: 960px) {
+  .profile-sheet profile-avatar { width: 3rem; height: 3rem; top: 2.45rem; left: .55rem; }
+  .profile-sheet .membernav .tabs { margin-left: 3rem; }
+}
+@media (max-width: 700px) {
+  .profile-sheet profile-avatar { top: 1.15rem; left: .55rem; width: 2.8rem; height: 2.8rem; }
+  .profile-sheet .membernav .tabs { margin-left: 2.7rem; }
+  .profile-sheet .membernav .tabs button { padding-inline: clamp(.26rem, 1.55vw, .73rem); }
+  .profile .totals strong { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  .profile .totals { padding-inline: .65rem; }
+  .profile .totals > div { padding-inline: .35rem; }
+  .profile .totals span { font-size: .9rem; }
+  .profile .totals strong { font-size: 1.55rem; }
+  .profile-sheet .membernav .tabs button { font-size: .9rem; padding-inline: .3rem; }
+}
+
+/* Both exits keep the preview mounted until the camera gets home. */
+.profile .hero.member.returning {
+  --flight-time: 2.3s;
+  --camera-curve: cubic-bezier(.38, 0, .36, 1);
+}
+.profile .returning .profile-world { transition-delay: .08s; }
+.profile .returning .ship-route { transition-delay: 0s; }
+#dialog[open]:has(> .island-picker.leaving) {
+  position: absolute;
+  inset: var(--picker-top) 0 auto;
+  pointer-events: none;
+  background: transparent;
+}
+.profile .returning + .profile-sheet { pointer-events: none; }
+.profile .returning + .profile-sheet profile-avatar { visibility: hidden; }
+.profile .returning + .profile-sheet > .wrap {
+  animation: records-return .75s .46s ease-out both;
+}
+@keyframes records-return {
+  from { opacity: 0; transform: translateY(1.2rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.island-picker.leaving {
+  opacity: 0;
+  transform: translateY(.85rem);
+  transition: transform .55s ease-in, opacity .55s ease;
+}
+
+/* Personal center only. Leave global navigation and the rendered art intact. */
+.profile #page:has(.member), .profile #dialog:has(#edit, .island-picker) {
+  --profile-primary: #153D95;
+  --accent: #E7A017;
+  --line: #dedede;
+  --paper: #f6f6f6;
+  --card-shadow: 0 5px 17px rgb(32 32 32 / 9%);
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-weight: 400;
+}
+.profile :is(.member, .profile-sheet, :where(#dialog:has(#edit, .island-picker))) :is(h1,h2,h3,h4,b,strong) {
+  font-weight: 700;
+}
+.profile :is(.member, .profile-sheet, :where(#dialog:has(#edit, .island-picker))) :is(p,small,label,.author,.link,.sample,.tabs button,.totals span,.badge,.log,.empty,.registered) {
+  font-weight: 400;
+}
+.profile .member .person .link:hover, .profile-sheet .membernav .link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: .3em;
+}
+.profile .profile-sheet .tabs button.selected, .profile #dialog:has(#edit, .island-picker) .btn:not(.outline) {
+  background: var(--profile-primary);
+}
+.profile .profile-sheet .tabs button:not(.selected):hover { background: #eee; }
+.profile .member .sample, .profile-sheet .badge, .profile-sheet .log-head {
+  border-color: #ddd;
+  background: #f5f5f5;
+}
+.profile-sheet .rank, .profile #dialog:has(#edit), .profile .record-shortcut::before {
+  border-radius: 26px;
+  background: #ffffffed;
+  border: 1px solid #e6e6e6;
+  box-shadow: var(--card-shadow);
+}
+.profile-sheet .rank .line svg, .profile-sheet .medal-1 { color: var(--accent); }
+.profile-sheet .rank .rankrow > span:first-child {
+  width: 3.15rem;
+  flex: none;
+  display: flex;
+  justify-content: flex-end;
+  padding-right: .4rem;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.rank-medal { width: 1.42rem; height: 1.67rem; }
+.profile-sheet .medal-2 { color: #969696; }
+.profile-sheet .medal-3 { color: color-mix(in srgb, var(--accent) 57%, #333); }
+.profile-sheet .rankrow.self { background: #153d950a; border-radius: 20px; }
+.profile .profile-sheet .rankrow.self small { background: var(--profile-primary); }
+.profile-sheet .rankrow b { white-space: nowrap; }
+.profile #edit .avatars input:checked + img { outline-color: var(--profile-primary); }
+.profile #edit input.box { background: #f6f6f6; border-color: #ddd; }
+.profile #dialog:has(#edit, .island-picker) .btn.outline { border-color: var(--profile-primary); }
+.profile #dialog:has(#edit, .island-picker) .btn:hover { filter: none; box-shadow: var(--card-shadow); }
+.profile .island-options button { border-radius: 20px; }
+.profile .island-options button[aria-pressed=true] i { background: var(--accent); }
+.profile .island-picker .island-options button:not([aria-pressed=true]) b { font-weight: 400; }
+.profile .island-options button:hover { box-shadow: var(--card-shadow); }
+@media (max-width: 700px) {
+  .profile-sheet .rankrow { gap: .65rem; padding-inline: .5rem; }
+  .profile .record-shortcut::before, .profile .island-options button { border-radius: 14px; }
+}
+
+.profile .profile-sheet :is(.met, .phototag, .log .row, .tiny),
+.profile #dialog:has(#edit, .island-picker) :is(.btn, .box) { font-weight: 400; }
+.profile .profile-sheet .phototag { background: #333c; }
+.profile .profile-sheet .tiles .photo { border-radius: 20px; }
+.profile .profile-sheet .log, .profile .profile-sheet .registered { border-color: var(--line); }
+.profile #page:has(.member) :focus-visible,
+.profile #dialog:has(#edit, .island-picker) :focus-visible { outline-color: var(--profile-primary); }
+.profile #dialog:has(#edit) .icon { color: var(--profile-primary); border-color: #ddd; }
+.profile #dialog:has(#edit) .icon:hover { filter: none; box-shadow: var(--card-shadow); }
