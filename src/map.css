@@ -1,0 +1,567 @@
+/* Keep the fill at 50%, independently of the labels, icons and focus border. */
+#head {
+  position: relative;
+  z-index: 7;
+}
+body:not(.map) #head {
+  position: sticky;
+  top: 0;
+}
+body:not(.map) #head header {
+  background: #fffffff0;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 5px 21px #0b324408;
+}
+#head nav .return-map {
+  color: #12668c;
+  font-weight: 600;
+}
+.map {
+  --glass: rgb(255 255 255 / 50%);
+  --glass-edge: rgb(255 255 255 / 59%);
+  --glass-shadow: 0 5px 17px rgb(16 54 87 / 11%), inset 0 1px 1px #fff2;
+  --rim: rgb(255 255 255 / 94%);
+  --halo: rgb(213 239 255 / 60%);
+  --glass-ink: #102f43;
+}
+.map.night {
+  --glass: rgb(14 31 57 / 50%);
+  --glass-edge: rgb(210 229 255 / 32%);
+  --glass-shadow: 0 5px 18px #030f291f, inset 0 1px 1px #e1f6ff12;
+  --rim: #effaffc2;
+  --halo: #9bd4ff40;
+  --glass-ink: #f5faff;
+}
+.map nav,
+.map header .account,
+#map .pin,
+#map .controls button,
+#map .assist,
+#map .rudder button {
+  background: var(--glass);
+  color: var(--glass-ink);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(9px) saturate(1.06);
+}
+.map:not(.rendered, .compat) #map :is(.pin, #enter-port),
+.map:not(.compat) #enter-port:not([data-placed]) {
+  visibility: hidden;
+}
+@media (max-width: 990px) and (min-aspect-ratio: 95/100) {
+  .compat #map .pin {
+    left: calc(12.5% + var(--column) * 25%) !important;
+    top: 39% !important;
+  }
+  .compat #map .pin:is([data-port='4'], [data-port='5'], [data-port='6']) {
+    top: 59% !important;
+  }
+  .compat #map .pin::before,
+  .compat #map .pin::after {
+    display: none;
+  }
+}
+.port-icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.1875em;
+  height: 1.1875em;
+  pointer-events: none;
+}
+.port-icon svg {
+  width: 100%;
+  height: 100%;
+}
+/* One stroke replaces the static border. Keep its space so the label never shifts. */
+.pin-rim {
+  display: none;
+  position: absolute;
+  inset: -3px;
+  width: calc(100% + 6px);
+  height: calc(100% + 6px);
+  pointer-events: none;
+  filter: drop-shadow(0 0 2px rgb(170 220 255 / 85%));
+  transition: filter 0.22s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #map.lit-pins:not(.reduced) :is(.pin, #enter-port) {
+    border-color: transparent;
+  }
+  #map.lit-pins:not(.reduced) .pin {
+    box-shadow: 0 5px 17px rgb(16 54 87 / 11%);
+  }
+  #map.lit-pins:not(.reduced) .pin-rim {
+    display: block;
+  }
+}
+#map :is(.pin, #enter-port):is(.traced, .highlight, :hover, :focus-visible) .pin-rim {
+  filter: drop-shadow(0 0 3px #7bc6ff);
+}
+@media (max-width: 1160px) {
+  #map .pin {
+    gap: 4px;
+    font-size: 12px;
+    height: 30px;
+    padding: 0 5px 0 6px;
+  }
+  #map .pin > svg {
+    width: 12px;
+  }
+}
+@media (max-width: 800px), (max-height: 550px) and (orientation: landscape) {
+  #map .pin {
+    padding: 0 4px 0 6px;
+    gap: 3px;
+    height: 28px;
+  }
+  #map .pin > svg {
+    width: 10px;
+  }
+}
+@media (max-width: 360px), (max-height: 480px) {
+  #map .pin {
+    padding: 0 4px 0 5px;
+    gap: 2.5px;
+    height: 25px;
+    font-size: 11px;
+  }
+  #map .pin > svg {
+    width: 9px;
+  }
+}
+@media (max-height: 640px) and (orientation: portrait) {
+  .map .dispatch {
+    top: 106px;
+  }
+  #map .pin::before {
+    height: 8px;
+  }
+  #map .pin::after {
+    top: calc(100% + 6px);
+  }
+}
+.map nav a.active,
+.map .platform-link {
+  color: white;
+  background: #102f43;
+}
+.map.night nav a.active,
+.map.night .platform-link {
+  color: #132d43;
+  background: #f6fbff;
+}
+.map #map .pin,
+.map .controls button,
+.map .assist,
+.map nav a,
+.map .actions > *,
+#enter-port {
+  transition:
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    scale 0.16s ease,
+    background-color 0.19s;
+}
+.map .pin svg,
+.map .controls svg,
+.map .actions svg,
+.map nav svg,
+#enter-port svg,
+.return-map svg {
+  transition: transform 0.23s ease;
+}
+.map .actions > :is(:hover, :focus-visible),
+#map .controls button:is(:hover, :focus-visible),
+#map .hint:is(:hover, :focus-visible) {
+  border-color: var(--rim);
+  box-shadow:
+    0 0 0 1px var(--rim),
+    0 0 11px var(--halo),
+    0 6px 18px #17416a26;
+  filter: none;
+}
+#map .pin:is(.traced, :focus-visible, :hover) {
+  z-index: 3;
+  filter: none;
+}
+#map .pin:is(.traced, :hover, :focus-visible) > svg,
+#map #enter-port:is(:hover, :focus-visible, .highlight) > svg {
+  transform: translateX(2px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #map:not(.reduced) :is(.pin, #enter-port):is(.traced, :hover, :focus-visible, .highlight) .port-icon svg {
+    transform: scale(1.08);
+  }
+}
+.map nav a:not(.active):is(:hover, :focus-visible) {
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    0 2px 8px #224a7114;
+}
+.map nav a:is(:hover, :focus-visible) svg {
+  transform: translateY(-1.5px);
+}
+.return-map:is(:hover, :focus-visible) svg {
+  transform: translateX(-2px);
+}
+.map .platform-link:is(:hover, :focus-visible) svg {
+  transform: translate(2px, -2px);
+}
+.map .account:is(:hover, :focus-visible) svg {
+  transform: scale(1.08);
+}
+.map nav a:active,
+.map .actions > *:active,
+#map .controls button:active {
+  scale: 0.975;
+}
+#map .rudder button:active {
+  background: #132f42;
+  color: white;
+}
+#map .controls button:focus-visible,
+#map .pin:focus-visible,
+.map nav a:focus-visible {
+  outline: 2px solid #2886bd;
+  outline-offset: 3px;
+}
+#map #enter-port:is(:hover, :focus-visible, .highlight) {
+  color: white;
+  background: #163f5b;
+}
+.glass-echo {
+  position: fixed;
+  z-index: 12;
+  pointer-events: none;
+  user-select: none;
+  border: 1px solid rgb(255 255 255 /0.92);
+  background: linear-gradient(180deg, #fff0 30%, #ffffff52);
+  box-shadow:
+    0 3px 8px #3771962b,
+    inset 0 -2px 5px #ffffff52;
+}
+@media (max-width: 680px) {
+  header nav a {
+    padding-inline: 1.13vw;
+    font-size: clamp(10px, 3.13vw, 15px);
+  }
+  body:not(.map) header nav a {
+    font-size: clamp(10px, 3vw, 14px);
+    padding-inline: 1vw;
+  }
+  #head .account.login-button {
+    padding-inline: 8px;
+  }
+}
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* A single control opens a small, non-modal environment palette. */
+.controls {
+  z-index: 6;
+}
+.controls button {
+  position: relative;
+  min-height: 34px;
+  min-width: 34px;
+}
+.controls button:hover svg {
+  transform: scale(1.1) rotate(-6deg);
+}
+#weather {
+  isolation: isolate;
+}
+#weather:hover svg {
+  transform: rotate(12deg) scale(1.06);
+}
+#weather::after {
+  content: attr(data-summary);
+  position: absolute;
+  left: calc(100% + 11px);
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+  color: #f3faff;
+  background: #10304bea;
+  border-radius: 20px;
+  padding: 7px 11px;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  #weather[aria-expanded='false']:is(:hover, :focus-visible):after {
+    visibility: visible;
+    animation: hint-in 0.2s ease-out;
+  }
+}
+
+#climate {
+  position: absolute;
+  bottom: max(1.65rem, env(safe-area-inset-bottom));
+  left: calc(2.3125rem + max(34px, 2.5rem) + 16px);
+  z-index: 8;
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  padding: 8px;
+  width: 176px;
+  border-radius: 26px;
+  isolation: isolate;
+  transform-origin: 0 67%;
+  animation: unfold 0.27s cubic-bezier(0.18, 0.84, 0.29, 1.18);
+}
+@keyframes unfold {
+  from {
+    opacity: 0.88;
+    transform: scale(0.91) translateX(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateX(0);
+  }
+}
+.climate-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  padding: 4px;
+}
+.climate-row + .climate-row {
+  border-top: 1px solid #ffffff57;
+  padding-top: 7px;
+  margin-top: 2px;
+}
+.climate-row button {
+  --glow: #85daf9;
+  --tone: #16608d;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 42px;
+  flex: 1;
+  border-radius: 22px;
+  transition:
+    color 0.2s,
+    scale 0.2s,
+    box-shadow 0.2s;
+}
+.climate-row .sky-day {
+  --tone: #c87317;
+  --glow: #ffdd73;
+}
+.climate-row .sky-night {
+  --tone: #354986;
+  --glow: #a7b7ff;
+}
+.climate-row .sky-clear {
+  --tone: #1377ae;
+  --glow: #89edff;
+}
+.climate-row .sky-snow {
+  --tone: #426cb4;
+  --glow: #b1edff;
+}
+.climate-row .sky-green {
+  --tone: #11705f;
+  --glow: #7cebb4;
+}
+.climate-row .sky-autumn {
+  --tone: #b84e19;
+  --glow: #ffb650;
+}
+.climate-row .sky-winter {
+  --tone: #4a6498;
+  --glow: #b6dbff;
+}
+.climate-row button svg {
+  transition: transform 0.3s cubic-bezier(0.22, 0.9, 0.29, 1.25);
+}
+.climate-row button:hover {
+  background: #f4fbff55;
+  color: var(--tone);
+}
+.night .climate-row button:hover {
+  background: #f4fbff19;
+  color: var(--glow);
+}
+.climate-row button:is(:hover, :focus-visible) svg {
+  transform: translateY(-1px) rotate(-9deg) scale(1.08);
+}
+.climate-row :is(.sky-day, .sky-snow):is(:hover, :focus-visible) svg {
+  transform: rotate(45deg) scale(1.1);
+}
+.climate-row button[aria-pressed='true'] {
+  background:
+    radial-gradient(90% 75% at 45% 127%, var(--glow), transparent),
+    linear-gradient(148deg, color-mix(in srgb, var(--glow) 73%, var(--tone)), var(--tone) 64%);
+  color: white;
+  box-shadow:
+    inset 0 2px 3px #ffffff80,
+    inset 0 -1px 2px #092d4c40,
+    0 0 0 1px #fff9,
+    0 3px 10px color-mix(in srgb, var(--tone) 28%, transparent);
+}
+.climate-row button[aria-pressed='true'] svg {
+  filter: drop-shadow(0 1px 1px #14365854);
+  color: white;
+}
+.climate-row .sky-day[aria-pressed='true'] circle,
+.climate-row .sky-night[aria-pressed='true'] path {
+  fill: #ffe6a6;
+}
+.climate-row button:active {
+  scale: 0.91;
+}
+.climate-row button:after {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+  background: #0c253fdf;
+  border: 1px solid #ffffff55;
+  border-radius: 20px;
+  padding: 4px 10px;
+  color: white;
+  pointer-events: none;
+}
+.climate-row button:focus-visible {
+  z-index: 2;
+}
+.climate-row button:focus-visible:after {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .climate-row button:hover {
+    z-index: 2;
+  }
+  .climate-row button:hover:after {
+    animation: hint-in 0.2s 0.23s backwards;
+    visibility: visible;
+  }
+}
+@media (max-width: 680px) {
+  #climate {
+    left: 58px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+  .controls button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+@media (max-height: 430px) {
+  #climate {
+    bottom: 8px;
+    left: 69px;
+    padding-block: 4px;
+  }
+  .climate-row {
+    padding-block: 2px;
+  }
+}
+
+#map .controls #weather[aria-expanded='true'] {
+  color: white;
+  background: #103551;
+  box-shadow:
+    0 0 0 3px #edfaff60,
+    0 6px 16px #14416626;
+}
+.night #map .controls #weather[aria-expanded='true'] {
+  color: #13394f;
+  background: #edf9ff;
+}
+#map #climate {
+  color: var(--glass-ink);
+}
+#map.reduced *,
+#map.reduced *:before,
+#map.reduced *:after,
+.map #screen:has(.reduced) header * {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #screen *:before,
+  #screen *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .glass-echo {
+    display: none;
+  }
+}
+.compat #map[data-season='autumn'] .map-art {
+  filter: sepia(0.46) saturate(1.38);
+}
+.compat #map[data-season='winter'] .map-art {
+  filter: saturate(0.47) brightness(0.86);
+}
+.compat #map[data-weather='rain'] .fallback:after,
+.compat #map[data-weather='snow'] .fallback:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size:
+    59px 78px,
+    113px 164px;
+  background-image:
+    radial-gradient(circle at 15% 33%, #ffffffcf 1px, transparent 2px),
+    radial-gradient(circle at 74% 81%, #fff 1px, transparent 3px);
+  animation: flakes 5s linear infinite;
+}
+.compat #map[data-weather='rain'] .fallback:after {
+  background-color: #233c5761;
+  background-image:
+    radial-gradient(ellipse 1px 10px at 15% 33%, #ffffffb3, transparent),
+    radial-gradient(ellipse 1px 8px at 71% 58%, #fff, transparent);
+  animation-duration: 0.62s;
+}
+@keyframes flakes {
+  to {
+    background-position:
+      -59px 156px,
+      0 164px;
+  }
+}
+.inspecting #map :is(#enter-port, .dispatch, .rudder) {
+  visibility: hidden;
+  pointer-events: none;
+}
+.visiting #map [data-do='reset'] {
+  display: none;
+}
+.visiting #map #scene {
+  cursor: default !important;
+}
+#resident-view:not([hidden]) {
+  font-weight: 600;
+}
+#resident-view[aria-pressed='false'] {
+  border-right: 1px solid #8d969e63;
+  margin-right: 0.3rem;
+  padding-right: 0.887rem;
+}
+@media (max-width: 440px) {
+  .map.docked .assist.back:has(#resident-view:not([hidden])) {
+    padding: 0.22rem 0.75rem;
+    font-size: 12px;
+    gap: 4px;
+  }
+}

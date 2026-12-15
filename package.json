@@ -1,0 +1,21 @@
+{
+  "name": "skyclub",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "lan": "npm run build && node server/lan.mjs",
+    "lan:stop": "node server/lan.mjs --stop",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test test.mjs",
+    "offline": "npm run build && node package-preview.mjs"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  },
+  "devDependencies": {
+    "vite": "8.3.4"
+  }
+}
