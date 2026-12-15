@@ -1,3 +1,4 @@
+import { validDecor } from './profile-decor.js'
 // The same validation and expiry rules run on the server and in static previews.
 export const sampleProjects = [
   [
@@ -81,7 +82,7 @@ export function update(db, uid, op, input = {}, now = Date.now()) {
   const self = db.joins.find((j) => j.id === id && j.user === uid)
   switch (op) {
     case 'decorate':
-      check(Number.isInteger(input.style) && input.style >= 0 && input.style < 3, '请选择小岛装饰')
+      check(validDecor(input.style), '请选择最多两件不同的小岛装饰')
       db.decor ??= {}
       db.decor[uid] = input.style
       break

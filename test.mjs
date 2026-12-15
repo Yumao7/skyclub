@@ -52,7 +52,12 @@ test('个人布置按成员保存，限制可选模型', () => {
   update(db, 'A', 'decorate', { style: 1 }, t)
   assert.equal(view(db, 'A', t).decor, 1)
   assert.equal(view(db, 'B', t).decor, 0)
-  assert.throws(() => update(db, 'B', 'decorate', { style: 3 }, t))
+  for (const style of [[], [7], [7, 0], [0, 7]]) {
+    assert.deepEqual(update(db, 'B', 'decorate', { style }, t).decor, style)
+  }
+  for (const style of [8, -1, [2, 2], [0, 1, 2], [8], [null], ['1'], null]) {
+    assert.throws(() => update(db, 'B', 'decorate', { style }, t))
+  }
   assert.throws(() => update(db, 'B', 'decorate', { style: '1' }, t))
 })
 
@@ -168,5 +173,29 @@ test('胶囊光带经过直边、圆角和起点时保持连贯', async () => {
       total += step
     }
     assert.ok(Math.abs(total - turn) < 1e-9)
+  }
+})
+
+test('个人岛全部 56 种双件顺序的实际模型外框不相交', async () => {
+  const { Group, Box3 } = await import('three')
+  const { retreat } = await import('./src/sky/retreat.js')
+  const { decorNames } = await import('./src/profile-decor.js')
+  const root = new Group()
+  retreat(root, { edge: () => 10, height: () => 0 })
+  const { decorate, decorSlots } = root.userData
+  assert.equal(decorSlots.length, decorNames.length)
+  const visible = () => decorSlots.filter(slot => slot.visible)
+  decorate([])
+  assert.equal(visible().length, 0)
+  for (const first of decorNames.keys()) {
+    decorate(first)
+    assert.deepEqual(visible(), [decorSlots[first]])
+    for (const second of decorNames.keys()) {
+      if (first === second) continue
+      decorate([first, second])
+      assert.equal(visible().length, 2)
+      const [left, right] = [first, second].map(id => new Box3().setFromObject(decorSlots[id], true))
+      assert.ok(left.max.x < right.min.x && left.max.z < right.min.z, decorNames[first] + ' / ' + decorNames[second])
+    }
   }
 })

@@ -1,3 +1,4 @@
+import { clearings } from '../profile-decor.js'
 import * as T from 'three'
 import { TAU, seed } from './geometry'
 const { cos, sin, abs, pow, PI, sqrt } = Math
@@ -325,8 +326,12 @@ export function terrain(b, type, small) {
     // Keep the front steps and the trail between the bench and the jetty clear.
     // Consume the same random sequence, so other stones and shrubs keep their positions.
     const onTrail = type === 4 && x > -5.4 && x < 1.95 && Math.abs(z - 7.06 - x * 0.534) < 1.41
+    // Reserve both personal-island display positions, including overhanging stones.
+    const onDisplay = type === 4 && clearings.some(([cx, cz]) =>
+      abs(x - cx) < 3.35 && abs(z - cz) < 2.5
+    )
     const onSteps = type === 3 && Math.hypot(x - 2.65, z - 4.85) < 1.84
-    const y = height(a, t) - (onTrail || onSteps ? 1.12 : 0),
+    const y = height(a, t) - (onTrail || onDisplay || onSteps ? 1.12 : 0),
       s = 0.24 + (0.55 + 0.12 * cos(type)) * R()
     sprig(b, x, y + 0.08 * s, z, s * 1.47, s * 0.73, a, 1 + R() * 0.45)
     if (j % 8 === 0) {

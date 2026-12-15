@@ -1,3 +1,4 @@
+import { retreat } from './retreat.js'
 import * as T from 'three'
 import { Batch, group, TAU, seed, lamps } from './geometry'
 
@@ -240,48 +241,6 @@ function cascade(root, b, angle, width, length) {
   root.add(water)
 }
 
-function retreat(root) {
-  const meadow = group(root),
-    camp = group(root),
-    lookout = group(root)
-  const bench = new Batch(),
-    tent = new Batch(),
-    lights = new Batch(),
-    glass = new Batch()
-  for (const k of [-1, 1]) {
-    bench.box(rope, k * 1.6, 0.48, 3, 0.21, 0.96, 0.94)
-    bench.box(rope, k * 1.6, 1.07, 2.61, 0.18, 1.44, 0.17)
-    bench.box(wood, 0, 1.42 + k * 0.19, 2.61, 4.05, 0.31, 0.1)
-    bench.box(wood, 0, 0.94, 3.09 + k * 0.21, 4.05, 0.11, 0.4)
-    tent.box(cream, 1 + k * 1.34, 1.71, 2.83, 4.45, 0.081, 4.4, [0, 0, -k * 0.91])
-    tent.rod(wood, [1 + k * 2.91, 0.09, 5.06], [1 - k * 0.32, 3.91, 5.06], 0.065)
-    tent.rod(rope, [k * 4.65, 0, 4], [k * 4.65, 4.48, 4], 0.078)
-  }
-  tent.tri(0x9a5c2e, [-1.62, 0.05, 4.91], [1, 3.41, 4.91], [3.62, 0.05, 4.91])
-  tent.tri(rope, [0.13, 0.06, 4.94], [1, 3.29, 4.94], [1.87, 0.06, 4.94])
-  for (let i = 0; i < 14; i++) {
-    const p = (t) => [-4.65 + t * 9.3, 4.43 - 0.72 * sin(PI * t), 4]
-    tent.rod(rope, p(i / 14), p((i + 1) / 14), 0.023)
-    lights.ball(cream, ...p(i / 14), 0.098)
-  }
-  for (let i = 0; i < 3; i++) {
-    glass.rod(wood, [1 + cos((i * TAU) / 3) * 1.63, 0.02, 3 + sin((i * TAU) / 3) * 1.63], [1, 2.98, 3], 0.1)
-  }
-  glass.rod(rope, [1, 2.96, 1.4], [1, 4.13, 5.43], 0.38, 0.53, 32)
-  glass.rod(brass, [1, 4.09, 5.27], [1, 4.16, 5.58], 0.58, 0.58, 32)
-  glass.rod(0x28425d, [1, 4.16, 5.58], [1, 4.17, 5.6], 0.46, 0.46, 32)
-  for (const obj of [meadow, camp, lookout]) obj.rotation.y = -0.78
-  bench.finish(meadow)
-  tent.finish(camp)
-  lights.finish(camp, lamps)
-  glass.finish(lookout)
-  root.userData.decorate = (id) =>
-    [meadow, camp, lookout].forEach((node, i) => {
-      node.visible = id === i
-    })
-  root.userData.decorate(0)
-}
-
 function inspiration(b) {
   // Brass meridians around the celestial globe.
   b.cyl(rope, 0, 1, 1, 0.46, 0.75, 2, 20)
@@ -348,7 +307,7 @@ export function island(type, src) {
   }
   if (type === 4) {
     pine(b, 3.5, -1.57, 1.72, R)
-    retreat(root)
+    retreat(root, b.coast)
     cascade(root, b, 1.86, 0.69, 14)
   }
   if (type === 5) {
